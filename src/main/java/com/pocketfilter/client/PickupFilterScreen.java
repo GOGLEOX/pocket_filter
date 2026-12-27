@@ -128,6 +128,11 @@ public final class PickupFilterScreen extends AbstractContainerScreen<PickupFilt
     }
 
     private void handleFilterSlotClick(int slotId, int mouseButton, ClickType clickType) {
+        // A double click also sends PICKUP_ALL, which must not undo the slot that was just set.
+        if (clickType == ClickType.PICKUP_ALL || clickType == ClickType.QUICK_CRAFT) {
+            return;
+        }
+
         ItemStack reference = switch (clickType) {
             case PICKUP, QUICK_MOVE -> this.menu.getCarried();
             case SWAP -> this.menu.getPlayerInventoryItem(mouseButton);

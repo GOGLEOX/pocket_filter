@@ -99,14 +99,30 @@ public final class PickupFilterPlayerData {
             return false;
         }
 
-        boolean listed = getFilterSlots(player).stream()
-                .filter(slot -> !slot.isEmpty())
-                .anyMatch(slot -> slot.is(stack.getItem()));
+        boolean listed = isListed(player, stack.getItem());
 
         return switch (getMode(player)) {
             case WHITELIST -> listed;
             case BLACKLIST -> !listed;
         };
+    }
+
+    // Runs for every item in reach on every tick, so it compares saved ids and builds no stacks.
+    private static boolean isListed(Player player, Item item) {
+        ResourceLocation itemKey = ForgeRegistries.ITEMS.getKey(item);
+        if (itemKey == null) {
+            return false;
+        }
+
+        String itemId = itemKey.toString();
+        ListTag savedSlots = getOrCreateData(player).getList(SLOTS_KEY, Tag.TAG_STRING);
+        for (int slot = 0; slot < savedSlots.size(); slot++) {
+            if (itemId.equals(savedSlots.getString(slot))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static void copy(Player original, Player target) {

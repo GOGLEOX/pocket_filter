@@ -32,7 +32,7 @@ It is built for the moments where inventory clutter breaks the flow:
 - Whitelist and blacklist modes
 - 15 one-item reference slots
 - Simple GUI opened from the player inventory
-- Optional keybind fallback
+- Optional keybind (unbound by default, also works in creative mode)
 - Optional actionbar feedback when an item is ignored
 - Ignored items remain on the ground
 - Filter data persists after relogging
@@ -52,6 +52,10 @@ Only items in the filter slots will be picked up automatically. If the whitelist
 **Blacklist**
 
 Everything is picked up automatically except items in the filter slots. If the blacklist is empty, everything works like vanilla pickup.
+
+Shift-click an item in your inventory to add it, or drop it on a slot. Click a slot with an empty hand to clear it.
+
+The filter goes by item type, so a damaged, renamed or enchanted sword still counts as a sword. It covers items lying on the ground. Arrows and tridents stuck in a block are still picked up as usual.
 
 The filter slots are reference slots only. They do not store real items, consume items, or duplicate items. They simply remember the item type.
 
@@ -80,10 +84,11 @@ Server/common config options include:
 ## Mod Info
 
 - Minecraft: 1.20.1
-- Loader: Forge
+- Loader: Forge 47.1.3 or newer
+- Needed on both the server and every client
 - Mod ID: `pocketfilter`
 - License: MIT License
 
 ## Credits
 
-Pocket Filter by GOGLEO (GitHub: lefoxxy)
+Pocket Filter by GOGLEOX

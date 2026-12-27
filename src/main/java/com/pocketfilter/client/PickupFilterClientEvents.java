@@ -63,12 +63,10 @@ public final class PickupFilterClientEvents {
                 return;
             }
 
-            int x = inventoryScreen.getGuiLeft() + 154;
-            int y = inventoryScreen.getGuiTop() + 61;
             Button button = Button.builder(Component.translatable("button.pocketfilter.open"), clickedButton -> PickupFilterNetwork.sendOpenMenu())
-                    .bounds(x, y, 18, 18)
+                    .size(18, 18)
                     .tooltip(Tooltip.create(Component.translatable("button.pocketfilter.open.tooltip")))
-                    .build(PickupFilterInventoryButton::new);
+                    .build(builder -> new PickupFilterInventoryButton(builder, inventoryScreen));
             event.addListener(button);
         }
 
