@@ -68,6 +68,27 @@ public final class PickupFilterPlayerData {
         data.put(SLOTS_KEY, savedSlots);
     }
 
+    /**
+     * Returns an unused slot, or -1 if there is none. Entries from a mod that is not installed right now
+     * look empty on the screen, so they are only reused when nothing else is left.
+     */
+    public static int findFreeSlot(Player player) {
+        ListTag savedSlots = getOrCreateData(player).getList(SLOTS_KEY, Tag.TAG_STRING);
+        int missingItemSlot = -1;
+        for (int slot = 0; slot < SLOT_COUNT; slot++) {
+            String itemId = savedSlots.getString(slot);
+            if (itemId.isBlank()) {
+                return slot;
+            }
+
+            if (missingItemSlot < 0 && getItem(itemId).isEmpty()) {
+                missingItemSlot = slot;
+            }
+        }
+
+        return missingItemSlot;
+    }
+
     public static FilterMode getMode(Player player) {
         String savedMode = getOrCreateData(player).getString(MODE_KEY);
         try {

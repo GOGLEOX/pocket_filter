@@ -8,5 +8,6 @@
   "key.categories.pocketfilter": "Pocket Filter",
   "key.pocketfilter.open": "Open Pocket Filter",
   "message.pocketfilter.ignored": "Pocket Filter ignored %s",
+  "screen.pocketfilter.full": "Filter is full",
   "screen.pocketfilter.title": "Pocket Filter"
 }

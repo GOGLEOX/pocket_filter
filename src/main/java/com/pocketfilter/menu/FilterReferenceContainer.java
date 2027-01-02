@@ -46,7 +46,7 @@ final class FilterReferenceContainer implements Container {
         }
 
         ItemStack removed = ContainerHelper.removeItem(this.references, slot, amount);
-        this.setChanged();
+        PickupFilterPlayerData.setFilterSlot(this.player, slot, this.references.get(slot));
         return removed;
     }
 
@@ -82,9 +82,7 @@ final class FilterReferenceContainer implements Container {
 
     @Override
     public void setChanged() {
-        for (int slot = 0; slot < this.references.size(); slot++) {
-            PickupFilterPlayerData.setFilterSlot(this.player, slot, this.references.get(slot));
-        }
+        // Each edit saves its own slot. Saving all of them here would erase entries from a mod that is missing right now.
     }
 
     @Override

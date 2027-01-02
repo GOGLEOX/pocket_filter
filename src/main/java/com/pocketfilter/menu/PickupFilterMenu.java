@@ -149,6 +149,10 @@ public final class PickupFilterMenu extends AbstractContainerMenu {
         setReferenceSlot(slotIndex, ItemStack.EMPTY, true);
     }
 
+    public boolean hasRoomFor(ItemStack stack) {
+        return findMatchingReferenceSlot(stack) >= 0 || findEmptyReferenceSlot() >= 0;
+    }
+
     public void applyServerState(List<ItemStack> references, FilterMode mode, boolean feedbackEnabled) {
         for (int slot = 0; slot < FILTER_SLOT_COUNT && slot < references.size(); slot++) {
             setLocalFilterReference(slot, references.get(slot));
@@ -248,6 +252,10 @@ public final class PickupFilterMenu extends AbstractContainerMenu {
     }
 
     private int findEmptyReferenceSlot() {
+        if (!this.player.level().isClientSide) {
+            return PickupFilterPlayerData.findFreeSlot(this.player);
+        }
+
         for (int slot = 0; slot < FILTER_SLOT_COUNT; slot++) {
             if (this.referenceContainer.getItem(slot).isEmpty()) {
                 return slot;

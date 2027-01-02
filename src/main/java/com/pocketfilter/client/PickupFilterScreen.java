@@ -17,6 +17,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class PickupFilterScreen extends AbstractContainerScreen<PickupFilterMenu> {
     private Button modeButton;
     private Button feedbackButton;
+    private int fullNoticeTicks;
 
     public PickupFilterScreen(PickupFilterMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -57,6 +58,10 @@ public final class PickupFilterScreen extends AbstractContainerScreen<PickupFilt
     @Override
     protected void containerTick() {
         super.containerTick();
+        if (this.fullNoticeTicks > 0) {
+            this.fullNoticeTicks--;
+        }
+
         updateButtonText();
     }
 
@@ -67,7 +72,24 @@ public final class PickupFilterScreen extends AbstractContainerScreen<PickupFilt
             return;
         }
 
+        if (clickType == ClickType.QUICK_MOVE && slot != null && slot.hasItem() && !this.menu.hasRoomFor(slot.getItem())) {
+            showFullNotice();
+        }
+
         super.slotClicked(slot, slotId, mouseButton, clickType);
+    }
+
+    private void showFullNotice() {
+        this.fullNoticeTicks = 40;
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        super.renderLabels(graphics, mouseX, mouseY);
+        if (this.fullNoticeTicks > 0) {
+            Component notice = Component.translatable("screen.pocketfilter.full");
+            graphics.drawString(this.font, notice, this.imageWidth - 8 - this.font.width(notice), this.titleLabelY, 0xFFB02020, false);
+        }
     }
 
     @Override
