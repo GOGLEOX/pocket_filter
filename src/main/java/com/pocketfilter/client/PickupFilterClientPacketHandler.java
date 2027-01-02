@@ -5,13 +5,16 @@ import com.pocketfilter.menu.PickupFilterMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 public final class PickupFilterClientPacketHandler {
     private PickupFilterClientPacketHandler() {
     }
 
-    public static void handleSync(List<ItemStack> slots, FilterMode mode, boolean feedbackEnabled) {
+    public static void handleSync(List<ItemStack> slots, FilterMode mode, boolean feedbackEnabled, @Nullable Boolean paused) {
+        ClientPauseState.update(paused);
+
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || !(minecraft.player.containerMenu instanceof PickupFilterMenu menu)) {
             return;

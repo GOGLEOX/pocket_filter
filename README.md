@@ -33,6 +33,7 @@ It is built for the moments where inventory clutter breaks the flow:
 - 15 one-item reference slots
 - Simple GUI opened from the player inventory
 - Optional keybind (unbound by default, also works in creative mode)
+- On/off switch, so you can grab a filtered item without editing your list
 - Optional actionbar feedback when an item is ignored
 - Ignored items remain on the ground
 - Filter data persists after relogging
@@ -58,6 +59,16 @@ Shift-click an item in your inventory to add it, or drop it on a slot. Click a s
 The filter goes by item type, so a damaged, renamed or enchanted sword still counts as a sword. It covers items lying on the ground. Arrows and tridents stuck in a block are still picked up as usual.
 
 The filter slots are reference slots only. They do not store real items, consume items, or duplicate items. They simply remember the item type.
+
+## Turning It Off for a Moment
+
+Need that cobblestone after all? Turn the filter off, pick up what you need, turn it back on. Your list and mode stay as they were.
+
+- Click `On` in the Pocket Filter screen
+- Right-click the paper icon in your inventory
+- Or set a key for `Turn Filter On or Off` in Controls (unbound by default)
+
+A red cross on the paper icon means the filter is off. It stays off until you turn it back on, even after dying or relogging.
 
 ## Feedback Messages
 

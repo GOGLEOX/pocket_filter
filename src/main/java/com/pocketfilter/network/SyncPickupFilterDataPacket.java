@@ -13,6 +13,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -21,11 +22,15 @@ public final class SyncPickupFilterDataPacket {
     private final List<ItemStack> slots;
     private final FilterMode mode;
     private final boolean feedbackEnabled;
+    // Null when the packet came from a 1.0.0 server.
+    @Nullable
+    private final Boolean paused;
 
-    public SyncPickupFilterDataPacket(List<ItemStack> slots, FilterMode mode, boolean feedbackEnabled) {
+    public SyncPickupFilterDataPacket(List<ItemStack> slots, FilterMode mode, boolean feedbackEnabled, @Nullable Boolean paused) {
         this.slots = normalizeSlots(slots);
         this.mode = mode;
         this.feedbackEnabled = feedbackEnabled;
+        this.paused = paused;
     }
 
     public SyncPickupFilterDataPacket(FriendlyByteBuf buffer) {
@@ -38,13 +43,15 @@ public final class SyncPickupFilterDataPacket {
         this.slots = decodedSlots;
         this.mode = buffer.readEnum(FilterMode.class);
         this.feedbackEnabled = buffer.readBoolean();
+        this.paused = buffer.isReadable() ? buffer.readBoolean() : null;
     }
 
     public static SyncPickupFilterDataPacket from(ServerPlayer player) {
         return new SyncPickupFilterDataPacket(
                 PickupFilterPlayerData.getFilterSlots(player),
                 PickupFilterPlayerData.getMode(player),
-                PickupFilterPlayerData.isFeedbackEnabled(player)
+                PickupFilterPlayerData.isFeedbackEnabled(player),
+                PickupFilterPlayerData.isPaused(player)
         );
     }
 
@@ -56,13 +63,17 @@ public final class SyncPickupFilterDataPacket {
 
         buffer.writeEnum(this.mode);
         buffer.writeBoolean(this.feedbackEnabled);
+        // Last on purpose: 1.0.0 clients stop reading before this.
+        if (this.paused != null) {
+            buffer.writeBoolean(this.paused);
+        }
     }
 
     public void handle(Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
                 Dist.CLIENT,
-                () -> () -> com.pocketfilter.client.PickupFilterClientPacketHandler.handleSync(this.slots, this.mode, this.feedbackEnabled)
+                () -> () -> com.pocketfilter.client.PickupFilterClientPacketHandler.handleSync(this.slots, this.mode, this.feedbackEnabled, this.paused)
         ));
         context.setPacketHandled(true);
     }

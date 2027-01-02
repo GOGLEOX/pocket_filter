@@ -24,6 +24,7 @@ public final class PickupFilterPlayerData {
     private static final String SLOTS_KEY = "filterSlots";
     private static final String MODE_KEY = "mode";
     private static final String FEEDBACK_KEY = "feedbackEnabled";
+    private static final String PAUSED_KEY = "paused";
 
     private PickupFilterPlayerData() {
     }
@@ -115,9 +116,22 @@ public final class PickupFilterPlayerData {
         getOrCreateData(player).putBoolean(FEEDBACK_KEY, enabled);
     }
 
+    /** Missing in data saved by 1.0.0, which reads as not paused. */
+    public static boolean isPaused(Player player) {
+        return getOrCreateData(player).getBoolean(PAUSED_KEY);
+    }
+
+    public static void setPaused(Player player, boolean paused) {
+        getOrCreateData(player).putBoolean(PAUSED_KEY, paused);
+    }
+
     public static boolean matchesItem(Player player, ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
+        }
+
+        if (isPaused(player)) {
+            return true;
         }
 
         boolean listed = isListed(player, stack.getItem());

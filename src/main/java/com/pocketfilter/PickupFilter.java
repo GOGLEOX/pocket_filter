@@ -6,6 +6,7 @@ import com.pocketfilter.data.PickupFilterPlayerData;
 import com.pocketfilter.event.PickupFilterEvents;
 import com.pocketfilter.network.PickupFilterNetwork;
 import com.pocketfilter.registry.PickupFilterMenus;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -28,6 +29,13 @@ public final class PickupFilter {
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new PickupFilterEvents());
         LOGGER.info("Pocket Filter initialized");
+    }
+
+    @SubscribeEvent
+    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PickupFilterNetwork.syncTo(player);
+        }
     }
 
     @SubscribeEvent

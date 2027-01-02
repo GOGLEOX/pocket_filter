@@ -73,6 +73,15 @@ public final class PickupFilterNetwork {
                 SyncPickupFilterDataPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
+        // New packets go last so the ids above stay the same as in 1.0.0.
+        CHANNEL.registerMessage(
+                nextPacketId++,
+                TogglePausedPacket.class,
+                TogglePausedPacket::encode,
+                TogglePausedPacket::new,
+                TogglePausedPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        );
     }
 
     public static void sendOpenMenu() {
@@ -85,6 +94,10 @@ public final class PickupFilterNetwork {
 
     public static void sendToggleFeedback() {
         CHANNEL.sendToServer(new ToggleFeedbackPacket());
+    }
+
+    public static void sendTogglePaused() {
+        CHANNEL.sendToServer(new TogglePausedPacket());
     }
 
     public static void sendUpdateSlot(int slot, ResourceLocation itemId) {

@@ -8,11 +8,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -29,6 +29,13 @@ public final class PickupFilterClientEvents {
             "key.categories.pocketfilter"
     );
 
+    private static final KeyMapping TOGGLE_PAUSED = new KeyMapping(
+            "key.pocketfilter.toggle",
+            InputConstants.UNKNOWN.getType(),
+            InputConstants.UNKNOWN.getValue(),
+            "key.categories.pocketfilter"
+    );
+
     private PickupFilterClientEvents() {
     }
 
@@ -40,6 +47,7 @@ public final class PickupFilterClientEvents {
         @SubscribeEvent
         public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
             event.register(OPEN_PICKUP_FILTER);
+            event.register(TOGGLE_PAUSED);
         }
 
         @SubscribeEvent
@@ -65,7 +73,6 @@ public final class PickupFilterClientEvents {
 
             Button button = Button.builder(Component.translatable("button.pocketfilter.open"), clickedButton -> PickupFilterNetwork.sendOpenMenu())
                     .size(18, 18)
-                    .tooltip(Tooltip.create(Component.translatable("button.pocketfilter.open.tooltip")))
                     .build(builder -> new PickupFilterInventoryButton(builder, inventoryScreen));
             event.addListener(button);
         }
@@ -86,6 +93,17 @@ public final class PickupFilterClientEvents {
                     PickupFilterNetwork.sendOpenMenu();
                 }
             }
+
+            while (TOGGLE_PAUSED.consumeClick()) {
+                if (minecraft.screen == null) {
+                    ClientPauseState.requestToggle();
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+            ClientPauseState.update(null);
         }
     }
 }
